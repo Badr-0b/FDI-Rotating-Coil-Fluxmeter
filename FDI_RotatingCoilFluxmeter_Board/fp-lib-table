@@ -1,4 +1,4 @@
 (fp_lib_table
 	(version 7)
-	(lib (name "FDI_Fluxmeter") (type "KiCad") (uri "${KIPRJMOD}/FDI_Fluxmeter_lib/FDI_Fluxmeter.pretty") (options "") (descr "FDI fluxmeter footprints, checked against Datasheets/ on 2026-12-18"))
+	(lib (name "FDI_Fluxmeter") (type "KiCad") (uri "${KIPRJMOD}/FDI_Fluxmeter_lib/FDI_Fluxmeter.pretty") (options "") (descr "FDI fluxmeter footprints, checked against the manufacturer datasheets on 2026-12-18"))
 )

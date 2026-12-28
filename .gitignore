@@ -1,0 +1,17 @@
+# KiCad backups, locks and caches
+*-backups/
+*.lck
+_autosave-*
+\#auto_saved_files\#
+fp-info-cache
+*.kicad_prl
+~*.kicad_*
+
+# Blender backups
+*.blend1
+*.blend2
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini

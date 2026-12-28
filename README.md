@@ -6,7 +6,7 @@
 
 A four-layer mixed-signal board that reads a rotating search coil and measures the field harmonics of a small permanent-magnet quadrupole. It digitizes the coil voltage with a 32-bit delta-sigma ADC, timestamps every sample and every encoder edge on one timer, and streams the raw data to a PC over USB.
 
-The name comes from the Fast Digital Integrator (FDI), the instrument used for rotating-coil magnet measurements at CERN. This board is a personal design built on the same measurement method and has no connection to CERN.
+The name comes from the Fast Digital Integrator (FDI), the integrator developed at CERN for rotating-coil measurements of accelerator magnets. This board brings the same method, integrating the coil voltage and tying every sample to shaft angle, onto a single compact board built from off-the-shelf parts.
 
 **Status:** schematic and layout complete in KiCad 10. No boards have been built yet and the firmware is not written.
 
@@ -47,7 +47,7 @@ Cables join J4 to J7 (encoder) and J6 to J8 (temperature).
 | U3 | [TI TLV75733P](https://www.ti.com/lit/ds/symlink/tlv757p.pdf) | 3.3 V LDO for the digital side |
 | U15 | [TI TPS22917](https://www.ti.com/lit/ds/symlink/tps22917.pdf) | Soft-start load switch after the input fuse |
 | U12 | [TI ISO7741](https://www.ti.com/lit/ds/symlink/iso7741.pdf) | Digital isolator for step, direction and UART to the motor driver |
-| U13 | [ams OSRAM AS5047P](https://www.infineon.com/assets/row/public/documents/30/49/infineon-as5047p-datasheet-en.pdf) | Magnetic angle encoder on the encoder board |
+| U13 | [Infineon (formerly ams OSRAM) AS5047P](https://www.infineon.com/assets/row/public/documents/30/49/infineon-as5047p-datasheet-en.pdf) | Magnetic angle encoder on the encoder board |
 | U14 | [TI TMP117](https://www.ti.com/lit/ds/symlink/tmp117.pdf) | Magnet temperature sensor on the probe board |
 | U9 to U11 | [TI SN74LVC1G17](https://www.ti.com/lit/ds/symlink/sn74lvc1g17.pdf) | Schmitt buffers for the encoder A, B and index lines |
 | U2 | [ST USBLC6-2SC6](https://www.st.com/resource/en/datasheet/usblc6-2.pdf) | USB ESD protection |
@@ -141,7 +141,7 @@ Open `FDI_RotatingCoilFluxmeter_Board/FDI_RotatingCoilFluxmeter_Board.kicad_pro`
 
 - `mfg/placement_for_fab.csv` is the pick-and-place file for JLCPCB assembly. Rotations of 24 parts are corrected to JLCPCB's part library, and the centre points of J1, J2, J4, J5 and J6 are corrected to the part centres. `mfg/placement_from_kicad.csv` is KiCad's unmodified export.
 - C18, C19 and C20 sit on the bottom side, under the ADC.
-- The parts of the encoder board and the temperature probe (J7, J8, U13, U14, C48, C49, C50) are left out of the placement file.
+- The parts of the encoder board and the temperature probe (J7, J8, U13, U14, C48, C49, C50) are left out of both placement files.
 
 ## Rights
 
@@ -150,6 +150,10 @@ Copyright 2026 Badr Obtel. All rights reserved.
 This repository is public so the design can be viewed. No license is granted to copy, modify, manufacture or distribute it.
 
 Footprints, symbols and 3D models taken from the KiCad libraries keep their original license, [CC-BY-SA 4.0](https://www.kicad.org/libraries/license/).
+
+## Feedback
+
+Comments and questions are welcome, especially from people who work on magnetic measurements. Open an issue, or get in touch through [badrium.dev](https://badrium.dev).
 
 ## Author
 

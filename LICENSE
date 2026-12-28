@@ -1,0 +1,50 @@
+FDI Rotating-Coil Fluxmeter Design License
+
+Copyright (c) 2026 Badr Obtel
+
+This license covers the hardware design in this repository: the schematic,
+PCB layout, design rules, project library, manufacturing files, renders,
+diagrams and documentation (together, "the Design").
+
+1. Permission
+
+   You may view and download the Design, and you may manufacture boards
+   from it, have them manufactured, assemble them and use them, as long as
+   you follow every condition below.
+
+2. Keep the attribution on the board
+
+   Every board made from the Design must carry the silkscreen as it is in
+   these files, including the name "Badr Obtel" and the QR code. Do not
+   remove, cover, alter or move them.
+
+3. Do not claim the Design as yours
+
+   You may not present the Design, or any part of it, as your own work. Keep
+   this copyright notice and license with any copy of the files you hold.
+   Do not republish or redistribute the files; link to the original
+   repository instead.
+
+4. No AI training
+
+   You may not use the Design, or any part of it, to train, fine-tune or
+   evaluate a machine learning or artificial intelligence model, or include
+   it in a dataset meant for that use.
+
+5. Third-party material
+
+   Footprints, symbols and 3D models taken from the KiCad libraries keep
+   their original license, CC-BY-SA 4.0
+   (https://www.kicad.org/libraries/license/). Part names, datasheets and
+   trademarks belong to their owners.
+
+6. Everything else
+
+   Any right not granted here is reserved by the copyright holder. If you
+   break a condition, this permission ends.
+
+7. No warranty
+
+   The Design is provided "as is", without warranty of any kind. The
+   copyright holder is not liable for any damage or loss that comes from
+   using it or from boards made from it.

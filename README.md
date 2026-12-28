@@ -8,8 +8,6 @@ A four-layer mixed-signal board that reads a rotating search coil and measures t
 
 The name comes from the Fast Digital Integrator (FDI), the integrator developed at CERN for rotating-coil measurements of accelerator magnets. This board brings the same method, integrating the coil voltage and tying every sample to shaft angle, onto a single compact board built from off-the-shelf parts.
 
-**Status:** schematic and layout complete in KiCad 10. No boards have been built yet and the firmware is not written.
-
 ## How it works
 
 <p align="center">
@@ -34,7 +32,7 @@ The PCB file holds three outlines that share the same 4-layer stackup.
 | Encoder board | 19.50 x 28.00 mm | AS5047P magnetic encoder (U13), connector J7 |
 | Temperature probe | 18.50 x 14.50 mm | TMP117 sensor (U14), connector J8 |
 
-Cables join J4 to J7 (encoder) and J6 to J8 (temperature).
+Cables join J4 to J7 (encoder) and J6 to J8 (temperature). Each board has its own fab and assembly package, see [Manufacturing](#manufacturing).
 
 ## Main parts
 
@@ -91,8 +89,9 @@ The project carries 83 custom DRC rules in `FDI_RotatingCoilFluxmeter_Board.kica
 | ERC | 0 violations |
 | DRC errors | 0 |
 | Schematic parity | 0 issues |
-| DRC warnings | 42, all from the advisory length, pair-gap and via-count rules |
+| DRC warnings | 40, all from the advisory length, pair-gap and via-count rules |
 | Unconnected items | 13, the cable links J4 to J7 and J6 to J8 between the separate outlines |
+| Fab packages | Each board passes DRC on its own with 0 errors and 0 unconnected items. Every Gerber operation and drill hit of the full PCB appears exactly once across the three packages |
 
 ## Renders
 
@@ -130,24 +129,54 @@ These diagrams were drawn during the design phase. Where a detail differs from t
 | `FDI_RotatingCoilFluxmeter_Board/FDI_Fluxmeter_lib/` | Project library: symbols, footprints and STEP models for every part |
 | `Assets/` | Renders, schematic PDF, glTF model of the board and the Blender desk scene |
 | `Diagrams/` | Block diagram, measurement sequence and analysis flowchart |
-| `BOM/` | Bill of materials exported from the schematic, with MPN and LCSC numbers |
-| `mfg/` | Pick-and-place files |
+| `BOM/` | Master bill of materials exported from the schematic, with MPN and LCSC numbers |
+| `mfg/` | Ready-to-order JLCPCB packages for each board: Gerbers and drill files, BOM and placement |
+| `tools/` | `export_fab.py`, which builds everything in `mfg/` from the KiCad files |
 
 ## Opening the project
 
 Open `FDI_RotatingCoilFluxmeter_Board/FDI_RotatingCoilFluxmeter_Board.kicad_pro` in KiCad 10.0 or newer. The project library is referenced through `${KIPRJMOD}`, so symbols, footprints and most 3D models load from the repository. The LEDs, JST connectors and SC-70 parts use models from KiCad's standard 3D library.
 
-## Manufacturing notes
+## Manufacturing
 
-- `mfg/placement_for_fab.csv` is the pick-and-place file for JLCPCB assembly. Rotations of 24 parts are corrected to JLCPCB's part library, and the centre points of J1, J2, J4, J5 and J6 are corrected to the part centres. `mfg/placement_from_kicad.csv` is KiCad's unmodified export.
-- C18, C19 and C20 sit on the bottom side, under the ADC.
-- The parts of the encoder board and the temperature probe (J7, J8, U13, U14, C48, C49, C50) are left out of both placement files.
+The design is ready to order from JLCPCB with assembly. Each board has its own package in `mfg/`:
 
-## Rights
+| Board | Folder | Placed parts | Assembly side |
+|---|---|---|---|
+| Main board | [`mfg/main/`](mfg/main) | 123 | Both: C18, C19 and C20 sit on the bottom, under the ADC |
+| Encoder board | [`mfg/encoder/`](mfg/encoder) | 4 | Top |
+| Temperature probe | [`mfg/temp_probe/`](mfg/temp_probe) | 3 | Top |
 
-Copyright 2026 Badr Obtel. All rights reserved.
+Each folder holds three files:
 
-This repository is public so the design can be viewed. No license is granted to copy, modify, manufacture or distribute it.
+- `<board>_gerbers.zip`: Gerbers and Excellon drill files. Upload this as the PCB.
+- `<board>_BOM_JLC.csv`: BOM in JLCPCB's format with LCSC part numbers. Parts that are not fitted (U5, C23, C24, C25, C52) are left out.
+- `<board>_CPL_JLC.csv`: placement file. Rotations and centre points are corrected to JLCPCB's part library.
+
+Order every board as 4 layers, 1.6 mm, with the JLC04161H-7628 stackup. Check LCSC stock for the BOM when you order, since it changes from day to day.
+
+### How the packages are made
+
+`tools/export_fab.py` builds all of `mfg/` from the KiCad files and never changes them. Run it with the Python that ships with KiCad 10, from the repository root:
+
+```
+"<KiCad 10>/bin/python.exe" tools/export_fab.py
+```
+
+The PCB file holds all three outlines, so the script splits it into one board per outline. The ground and 3V3 planes span all three outlines, so the script clips their stored fill to each board instead of refilling. It then exports the Gerbers, drill files and placement with `kicad-cli`, and runs DRC on each board with the project's rules. It stops if any item falls outside the outlines, a board shows a DRC error, a fitted part has no placement or a plane loses any copper.
+
+Rotation and centre corrections:
+
+- **Main board:** the script uses the per-part corrections that were matched to JLCPCB's library by hand. Its output reproduces that hand-made placement file exactly.
+- **Encoder board and temperature probe:** these parts follow the same rules as the matching main-board parts. J7 and J8 follow the other JST PH connectors, U13 follows the TSSOP ADC and U14 follows the WSON charge pump.
+
+## License
+
+You can manufacture and use these boards, under the terms in [`LICENSE`](LICENSE):
+
+- Every board must keep its silkscreen as designed, including the name **Badr Obtel** and the QR code.
+- Do not claim the design, or any part of it, as your own, and do not republish the files. Link to this repository instead.
+- Do not use the design to train, fine-tune or evaluate any AI or machine learning model.
 
 Footprints, symbols and 3D models taken from the KiCad libraries keep their original license, [CC-BY-SA 4.0](https://www.kicad.org/libraries/license/).
 

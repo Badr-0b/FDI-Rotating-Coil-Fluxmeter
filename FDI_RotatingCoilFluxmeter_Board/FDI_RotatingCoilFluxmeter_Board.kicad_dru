@@ -1,0 +1,312 @@
+(version 1)
+# BEGIN fab limits (JLCPCB published capabilities)
+# profile rev 3 of 2026-12-21, for a pcb board: 4 layers, 1 oz, 1.6 mm, hasl; base-price limits
+# clearance: every net class is at or above the fab's 0.09mm (https://jlcpcb.com/capabilities/pcb-capabilities, read 2026-12-21)
+# track width: the project's 0.2mm is as strict as the fab's 0.09mm or stricter
+# via diameter: the project's 0.5mm is as strict as the fab's 0.45mm or stricter
+# via hole: the project's 0.3mm is as strict as the fab's 0.2mm or stricter
+# pad hole: the project's 0.3mm is as strict as the fab's 0.2mm or stricter
+# non-plated hole: the fab's 0.5mm (https://jlcpcb.com/capabilities/pcb-capabilities, read 2026-12-21)
+(rule "fab: non-plated hole"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'NPTH, mechanical'")
+	(constraint hole_size (min 0.5mm)))
+# via ring: the project's 0.1mm is as strict as the fab's 0.05mm or stricter
+# plated hole ring: the fab's 0.15mm (https://jlcpcb.com/capabilities/pcb-capabilities, read 2026-12-21)
+(rule "fab: plated hole ring"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole'")
+	(constraint annular_width (min 0.15mm)))
+# hole to hole: the project's 0.25mm is as strict as the fab's 0.2mm or stricter
+# pad hole to pad hole: the fab's 0.45mm (https://jlcpcb.com/capabilities/pcb-capabilities, read 2026-12-21)
+(rule "fab: pad hole to pad hole"
+	(condition "A.Type == 'Pad' && B.Type == 'Pad'")
+	(constraint hole_to_hole (min 0.45mm)))
+# hole to copper: the project's 0.25mm is as strict as the fab's 0.2mm or stricter
+# plated hole to copper: the fab's 0.28mm (https://jlcpcb.com/capabilities/pcb-capabilities, read 2026-12-21)
+(rule "fab: plated hole to copper"
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole'")
+	(constraint hole_clearance (min 0.28mm)))
+# copper to edge: the project's 0.5mm is as strict as the fab's 0.2mm or stricter
+# silkscreen text height: the project's 1mm is as strict as the fab's 1mm or stricter
+# silkscreen text line: the project's 0.15mm is as strict as the fab's 0.15mm or stricter
+# END fab limits
+
+# =============================================================================
+# FDI rotating-coil fluxmeter board: custom design rules, Rev A, 2026-12-21
+# Datasheet and application note sections are cited next to the rules
+# that use them.
+#
+# How KiCad reads this file: the LAST rule that matches wins. So general rules
+# come first and the more specific rules come after them.
+# Severity policy: "error" = fab limit, safety (isolation), or a datasheet
+# number or "must". "warning" = a number I chose to put a datasheet
+# "as close as possible" (or good practice) into a check.
+# Net classes come from patterns in the .kicad_pro:
+#   AIN ADC_REF ADC_SPI CLOCK XTAL PUMP USB ENC_CABLE MOTOR_ISO
+#   PWR_IN PWR_ANA PWR_DIG GND (everything else: Default)
+# Fine-pitch parts (power may neck down inside their courtyards):
+#   U1 U4 U6 U7 U8 U9 U10 U11 U13 U14 J1
+# =============================================================================
+
+
+# ---- A. Fab limits the board setup page cannot hold (fab profile 2026-12-21)
+
+(rule "A1 fab: part PTH ring >= 0.18 mm"
+  (condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole' && A.Hole_Size_X >= 0.45mm && !A.memberOfFootprint('H*')")
+  (constraint annular_width (min 0.18mm)))
+
+(rule "A1b fab: via-like plated holes (U4 thermal vias, H1-H4 stitching) use the via ring >= 0.1 mm"
+  (condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole' && (A.Hole_Size_X < 0.45mm || A.memberOfFootprint('H*'))")
+  (constraint annular_width (min 0.1mm)))
+
+(rule "A2 fab: PTH hole to other copper >= 0.35 mm"
+  (condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole'")
+  (constraint hole_clearance (min 0.35mm)))
+
+(rule "A3 fab: pad hole to pad hole >= 0.5 mm"
+  (condition "A.Type == 'Pad' && B.Type == 'Pad'")
+  (constraint hole_to_hole (min 0.5mm)))
+
+(rule "A4 fab: NPTH >= 0.5 mm"
+  (condition "A.Pad_Type == 'NPTH, mechanical'")
+  (constraint hole_size (min 0.5mm)))
+
+
+# ---- B. Track widths per net class (enforced minimum; opt = router width)
+
+(rule "B1 power in (VBUS, +5V): >= 0.4 mm"
+  (condition "A.hasNetclass('PWR_IN')")
+  (constraint track_width (min 0.4mm) (opt 0.5mm)))
+
+(rule "B2 rails and GND: >= 0.3 mm"
+  (condition "A.hasNetclass('PWR_ANA') || A.hasNetclass('PWR_DIG') || A.hasNetclass('GND')")
+  (constraint track_width (min 0.3mm) (opt 0.4mm)))
+
+(rule "B3 charge pump (LM27762): >= 0.25 mm"
+  (condition "A.hasNetclass('PUMP')")
+  (constraint track_width (min 0.25mm) (opt 0.25mm)))
+
+(rule "B4 fine-pitch escape: power and GND may neck to 0.2 mm inside these courtyards"
+  (condition "(A.hasNetclass('PWR_IN') || A.hasNetclass('PWR_ANA') || A.hasNetclass('PWR_DIG') || A.hasNetclass('GND')) && (A.intersectsCourtyard('U1') || A.intersectsCourtyard('U4') || A.intersectsCourtyard('U6') || A.intersectsCourtyard('U7') || A.intersectsCourtyard('U8') || A.intersectsCourtyard('U9') || A.intersectsCourtyard('U10') || A.intersectsCourtyard('U11') || A.intersectsCourtyard('U13') || A.intersectsCourtyard('U14') || A.intersectsCourtyard('J1'))")
+  (constraint track_width (min 0.2mm)))
+
+
+# ---- C. Clearances between circuit groups (KiCad tests A/B both ways)
+
+(rule "C1 coil inputs and ADC reference: 1.0 mm from other signals"
+  (condition "(A.hasNetclass('AIN') || A.hasNetclass('ADC_REF')) && !(B.hasNetclass('AIN') || B.hasNetclass('ADC_REF') || B.hasNetclass('PWR_ANA') || B.hasNetclass('GND')) && !A.intersectsCourtyard('U1') && !B.intersectsCourtyard('U1') && !A.intersectsCourtyard('U5') && !B.intersectsCourtyard('U5')")
+  (constraint clearance (min 1.0mm)))
+
+(rule "C2 crystal: 0.5 mm guard from other signals (outside U6)"
+  (condition "A.hasNetclass('XTAL') && !B.hasNetclass('XTAL') && !B.hasNetclass('GND') && !B.intersectsCourtyard('U6')")
+  (constraint clearance (min 0.5mm)))
+
+(rule "C3 clocks: 2.0 mm from coil inputs and ADC reference"
+  (condition "(A.hasNetclass('CLOCK') || A.hasNetclass('XTAL')) && (B.hasNetclass('AIN') || B.hasNetclass('ADC_REF')) && !A.intersectsCourtyard('U1') && !B.intersectsCourtyard('U1')")
+  (constraint clearance (min 2.0mm)))
+
+# C4 is written by net class: in KiCad 10.0.0 A.fromTo() matches in length rules but never
+# in clearance rules (tested 2026-12-21), so the connector-to-TVS stretch cannot be picked alone.
+(rule "C4 encoder cable nets: 0.5 mm from unprotected signals"
+  (severity warning)
+  (condition "A.hasNetclass('ENC_CABLE') && !B.hasNetclass('ENC_CABLE') && !B.hasNetclass('GND') && !(A.Type == 'Pad' && B.Type == 'Pad') && !B.intersectsCourtyard('U6') && !B.intersectsCourtyard('U7') && !B.intersectsCourtyard('U8') && !B.intersectsCourtyard('U13')")
+  (constraint clearance (min 0.5mm)))
+
+(rule "C5 mounting holes: 0.5 mm free copper ring around the M3 pads (washer)"
+  (condition "A.memberOfFootprint('H*') && !B.memberOfFootprint('H*')")
+  (constraint clearance (min 0.5mm)))
+
+(rule "C6 isolation barrier: motor side 2.5 mm from everything else"
+  (condition "A.hasNetclass('MOTOR_ISO') && !B.hasNetclass('MOTOR_ISO')")
+  (constraint clearance (min 2.5mm)))
+
+
+# ---- D. Creepage across the isolation barrier (surface path, around slots and edges)
+# C52 (GND to GND_MOT, not fitted) is a Y2 safety capacitor in 1808 with a 3.0 mm pad gap, so it needs no
+# exemption here or in C6. KiCad evaluates creepage per net pair: item tests (courtyards) do not work.
+
+(rule "D1 isolation barrier creepage: 2.5 mm"
+  (condition "A.hasNetclass('MOTOR_ISO') && !B.hasNetclass('MOTOR_ISO')")
+  (constraint creepage (min 2.5mm)))
+
+
+# ---- J. Layer roles: F.Cu signals, In1.Cu solid GND plane, In2.Cu power, B.Cu slow signals
+# Order from SLLSEP4K 8.4.1 (signal, ground, power, low-frequency signal). This section stands before E on
+# purpose: KiCad takes the last matching rule, and E3 (error) must win over J2 (warning) under U12.
+
+(rule "J1 In1.Cu is the ground plane: no tracks"
+  (layer "In1.Cu")
+  (condition "A.Type == 'Track'")
+  (constraint disallow track))
+
+(rule "J2 In2.Cu: power and ground tracks only"
+  (severity warning)
+  (layer "In2.Cu")
+  (condition "A.Type == 'Track' && !(A.hasNetclass('PWR_IN') || A.hasNetclass('PWR_ANA') || A.hasNetclass('PWR_DIG') || A.hasNetclass('GND') || A.NetName == 'VCC_MOT' || A.NetName == 'GND_MOT')")
+  (constraint disallow track))
+
+# J3 works as soon as a rule area with the name "Motor island" is drawn on all copper layers around the motor side
+# (J5, C47, U12 pins 9-16, C52 pad 2). In1.Cu is only 0.21 mm under F.Cu: 1 cm2 of overlap between GND and
+# GND_MOT adds about 18.5 pF across the barrier, and clearance rules do not look from one layer to the next.
+(rule "J3 motor island: only motor-side copper, on every layer"
+  (condition "A.intersectsArea('Motor island') && !A.hasNetclass('MOTOR_ISO')")
+  (constraint disallow track via zone))
+
+
+# ---- E. Areas kept free of foreign copper
+
+(rule "E1 crystal Y1: only XTAL and GND copper under it"
+  (condition "A.intersectsCourtyard('Y1') && (A.Type == 'Track' || A.Type == 'Via') && !A.hasNetclass('XTAL') && !A.hasNetclass('GND')")
+  (constraint disallow track via))
+
+(rule "E2 ADC U1: no tracks or vias of non-ADC nets under it"
+  (condition "A.intersectsCourtyard('U1') && (A.Type == 'Track' || A.Type == 'Via') && !(A.hasNetclass('AIN') || A.hasNetclass('ADC_REF') || A.hasNetclass('ADC_SPI') || A.hasNetclass('PWR_ANA') || A.hasNetclass('GND') || A.NetName == '/U1_CLKIN')")
+  (constraint disallow track via))
+
+
+(rule "E3 ISO7741 U12: nothing under the body (named keepout in the footprint)"
+  (condition "A.intersectsArea('ISO7741 barrier keepout') && (A.Type == 'Track' || A.Type == 'Via')")
+  (constraint disallow track via))
+
+(rule "E4 TMP117 U14: nothing under the unsoldered thermal pad (named keepout in the footprint)"
+  (condition "A.intersectsArea('TMP117 thermal pad keepout') && (A.Type == 'Track' || A.Type == 'Via')")
+  (constraint disallow track via))
+
+# Note: KiCad 10.0.0 (kicad-cli) does not report items inside keepout areas by itself
+# (tested 2026-12-21); the zone filler does obey them. E3 and E4 make DRC report them.
+
+
+# ---- F. Short, direct connections (lengths in mm of routed copper)
+
+# F1 LM27762 (SNVSAF7C 7.4.1): flying, CP and feedback nodes on the top layer, short, no vias.
+(rule "F1a charge pump nodes: no vias"
+  (condition "A.hasNetclass('PUMP')")
+  (constraint via_count (max 0)))
+(rule "F1b charge pump C+, C-, CP: <= 5 mm"
+  (severity warning)
+  (condition "A.NetName == 'Net-(U4-C+)' || A.NetName == 'Net-(U4-C-)' || A.NetName == 'Net-(U4-CP)'")
+  (constraint length (max 5mm)))
+(rule "F1c charge pump feedback: <= 8 mm"
+  (severity warning)
+  (condition "A.NetName == 'Net-(U4-FB+)' || A.NetName == 'Net-(U4-FB-)'")
+  (constraint length (max 8mm)))
+(rule "F1d LM27762 CIN C4 to VIN"  (severity warning) (condition "A.fromTo('C4-1', 'U4-3')")  (constraint length (max 5mm)))
+(rule "F1e LM27762 COUT+ C7 to OUT+" (severity warning) (condition "A.fromTo('C7-1', 'U4-11')") (constraint length (max 5mm)))
+(rule "F1f LM27762 COUT- C8 to OUT-" (severity warning) (condition "A.fromTo('C8-1', 'U4-6')")  (constraint length (max 5mm)))
+
+# F2 ADS1263 (SBAS661C 12.1): CAPP/CAPN cap close with short direct traces; bypass caps close.
+(rule "F2a ADC CAPP, CAPN, BYPASS, REFOUT: no vias"
+  (severity warning)
+  (condition "A.NetName == 'Net-(U1-CAPP)' || A.NetName == 'Net-(U1-CAPN)' || A.NetName == 'Net-(U1-BYPASS)' || A.NetName == 'Net-(U1-REFOUT)'")
+  (constraint via_count (max 0)))
+(rule "F2b ADC CAPP, CAPN, BYPASS, REFOUT: <= 5 mm"
+  (severity warning)
+  (condition "A.NetName == 'Net-(U1-CAPP)' || A.NetName == 'Net-(U1-CAPN)' || A.NetName == 'Net-(U1-BYPASS)' || A.NetName == 'Net-(U1-REFOUT)'")
+  (constraint length (max 5mm)))
+(rule "F2c ADC REFOUT return C16 to AVSS pin" (severity warning) (condition "A.fromTo('C16-2', 'U1-7')")  (constraint length (max 5mm)))
+(rule "F2d ADC AVDD C18 to pin 6"            (severity warning) (condition "A.fromTo('C18-1', 'U1-6')")  (constraint length (max 5mm)))
+(rule "F2e ADC AVSS C19 to pin 7"            (severity warning) (condition "A.fromTo('C19-1', 'U1-7')")  (constraint length (max 5mm)))
+(rule "F2f ADC AVDD-AVSS C20 to pin 6"       (severity warning) (condition "A.fromTo('C20-1', 'U1-6')")  (constraint length (max 5mm)))
+(rule "F2g ADC AVDD-AVSS C20 to pin 7"       (severity warning) (condition "A.fromTo('C20-2', 'U1-7')")  (constraint length (max 5mm)))
+(rule "F2h ADC DVDD C21 to pin 19"           (severity warning) (condition "A.fromTo('C21-1', 'U1-19')") (constraint length (max 5mm)))
+(rule "F2i ADC DVDD C22 to pin 19"           (severity warning) (condition "A.fromTo('C22-1', 'U1-19')") (constraint length (max 8mm)))
+
+# F3 ISO7741 (SLLSEP4K 8.2.2): 0.1 uF within 2 mm of VCC1 and VCC2.
+#    2 mm gap + half the SOIC pad (1.0) + half the 0603 pad (0.4) = 3.4 mm of track.
+(rule "F3a ISO7741 VCC1 cap C46" (condition "A.fromTo('C46-1', 'U12-1')")  (constraint length (max 3.5mm)))
+(rule "F3b ISO7741 VCC2 cap C47" (condition "A.fromTo('C47-1', 'U12-16')") (constraint length (max 3.5mm)))
+
+# F4 Other bypass caps "as close as possible" (each datasheet's layout section).
+(rule "F4a TLV75733P input C2"   (severity warning) (condition "A.fromTo('C2-1', 'U3-1')")   (constraint length (max 5mm)))
+(rule "F4b TLV75733P output C3"  (severity warning) (condition "A.fromTo('C3-1', 'U3-5')")   (constraint length (max 5mm)))
+(rule "F4c TPS22917 input C1"    (severity warning) (condition "A.fromTo('C1-1', 'U15-1')")  (constraint length (max 5mm)))
+(rule "F4d TPS22917 CT net"      (severity warning) (condition "A.NetName == 'Net-(U15-CT)'") (constraint length (max 5mm)))
+(rule "F4e TMP117 C50"           (severity warning) (condition "A.fromTo('C50-1', 'U14-5')") (constraint length (max 5mm)))
+(rule "F4f AS5047P VDD3V3 1uF C48" (severity warning) (condition "A.fromTo('C48-1', 'U13-12')") (constraint length (max 5mm)))
+(rule "F4g AS5047P VDD C49"      (severity warning) (condition "A.fromTo('C49-1', 'U13-11')") (constraint length (max 5mm)))
+(rule "F4h buffer U9 C39"        (severity warning) (condition "A.fromTo('C39-1', 'U9-5')")  (constraint length (max 5mm)))
+(rule "F4i buffer U10 C40"       (severity warning) (condition "A.fromTo('C40-1', 'U10-5')") (constraint length (max 5mm)))
+(rule "F4j buffer U11 C41"       (severity warning) (condition "A.fromTo('C41-1', 'U11-5')") (constraint length (max 5mm)))
+(rule "F4k STM32 VDDA C32"       (severity warning) (condition "A.fromTo('C32-1', 'U6-13')") (constraint length (max 5mm)))
+(rule "F4l STM32 VDDA C33"       (severity warning) (condition "A.fromTo('C33-1', 'U6-13')") (constraint length (max 8mm)))
+(rule "F4m STM32 VBAT C31"       (severity warning) (condition "A.fromTo('C31-1', 'U6-1')")  (constraint length (max 5mm)))
+(rule "F4n STM32 NRST C38"       (severity warning) (condition "A.fromTo('C38-1', 'U6-7')")  (constraint length (max 8mm)))
+(rule "F4o REF5025 output C24"   (severity warning) (condition "A.fromTo('C24-1', 'U5-6')")  (constraint length (max 5mm)))
+(rule "F4p REF5025 NR C25"       (severity warning) (condition "A.fromTo('C25-1', 'U5-5')")  (constraint length (max 5mm)))
+
+# F5 ESD parts next to their connectors (USBLC6 DS4260 2.3; TPD4E05U06 SLVSBO7O 7.4.1).
+(rule "F5a USB-C to USBLC6"        (severity warning) (condition "A.fromTo('J1-*', 'U2-*')") (constraint length (max 10mm)))
+(rule "F5d USBLC6 VBUS cap C53 to U2 pin 5" (severity warning) (condition "A.fromTo('C53-1', 'U2-5')") (constraint length (max 5mm)))
+(rule "F5b encoder J4 to TVS U7"   (severity warning) (condition "A.fromTo('J4-*', 'U7-*')") (constraint length (max 10mm)))
+(rule "F5c encoder J4 to TVS U8"   (severity warning) (condition "A.fromTo('J4-*', 'U8-*')") (constraint length (max 10mm)))
+
+# F6 HSE crystal (AN2867 Rev 25 7.1): short tracks; the 12 pF load caps assume 3-5 pF stray.
+(rule "F6a crystal nets: <= 12 mm" (severity warning) (condition "A.hasNetclass('XTAL')") (constraint length (max 12mm)))
+(rule "F6b crystal nets: no vias"  (severity warning) (condition "A.hasNetclass('XTAL')") (constraint via_count (max 0)))
+
+# F7 Series 47R at the driving end (source termination works only there).
+(rule "F7a MCU-driven ADC_CS stub"   (severity warning) (condition "A.NetName == '/ADC_CS'")   (constraint length (max 10mm)))
+(rule "F7b MCU-driven ADC_SCLK stub" (severity warning) (condition "A.NetName == '/ADC_SCLK'") (constraint length (max 10mm)))
+(rule "F7c MCU-driven ADC_DIN stub"  (severity warning) (condition "A.NetName == '/ADC_DIN'")  (constraint length (max 10mm)))
+(rule "F7d MCU-driven MCO stub"      (severity warning) (condition "A.fromTo('U6-41', 'R21-1')") (constraint length (max 10mm)))
+(rule "F7e ADC-driven DOUT stub"     (severity warning) (condition "A.NetName == '/U1_DOUT'")  (constraint length (max 10mm)))
+(rule "F7f ADC-driven DRDY stub"     (severity warning) (condition "A.NetName == '/U1_DRDY'")  (constraint length (max 10mm)))
+
+# F8 Few vias on sensitive and fast nets (SBAS661C 12.1 "minimal use of vias").
+(rule "F8a ADC SPI: <= 2 vias per net" (severity warning) (condition "A.hasNetclass('ADC_SPI') || A.hasNetclass('CLOCK')") (constraint via_count (max 2)))
+(rule "F8b coil inputs: <= 2 vias per net" (severity warning) (condition "A.hasNetclass('AIN')") (constraint via_count (max 2)))
+(rule "F8c USB: <= 2 vias per net" (severity warning) (condition "A.hasNetclass('USB')") (constraint via_count (max 2)))
+
+# F9 Coil input pairs side by side (SBAS661C 12.1: "route the differential signals as pairs in order to
+#    minimize the loop area"). Nets are KiCad diff pairs by name: /IN1_P,_N /IN2_P,_N (J2 side), /AIN0_P,_N
+#    /AIN2_P,_N (ADC side). Gap and uncoupled limits are my numbers; the ADC side has 7 pads per net to fan out to.
+(rule "F9a coil pairs, J2 to R8-R11: gap 0.2-0.5 mm, uncoupled <= 8 mm"
+  (severity warning)
+  (condition "A.inDiffPair('/IN1') || A.inDiffPair('/IN2')")
+  (constraint diff_pair_gap (min 0.2mm) (opt 0.25mm) (max 0.5mm))
+  (constraint diff_pair_uncoupled (max 8mm)))
+(rule "F9b coil pairs, R8-R11 to ADC: gap 0.2-0.5 mm, uncoupled <= 15 mm"
+  (severity warning)
+  (condition "A.inDiffPair('/AIN0') || A.inDiffPair('/AIN2')")
+  (constraint diff_pair_gap (min 0.2mm) (opt 0.25mm) (max 0.5mm))
+  (constraint diff_pair_uncoupled (max 15mm)))
+
+# F10 USB full-speed pair: stay coupled (USB_DP / USB_DN are a KiCad diff pair by name).
+(rule "F10 USB pair coupling"
+  (severity warning)
+  (condition "A.inDiffPair('/USB_D')")
+  (constraint diff_pair_gap (min 0.15mm) (opt 0.2mm) (max 0.3mm))
+  (constraint diff_pair_uncoupled (max 5mm))
+  (constraint skew (max 1mm) (within_diff_pairs)))
+
+
+# ---- G. Heat sources away from the coil front end (thermal EMF at solder joints)
+
+(rule "G1 heat sources 10 mm from the coil front end"
+  (severity warning)
+  (condition "A.Type == 'Footprint' && B.Type == 'Footprint' && (A.Reference == 'U3' || A.Reference == 'U4' || A.Reference == 'U6' || A.Reference == 'U15' || A.Reference == 'F1') && (B.Reference == 'J2' || B.Reference == 'R8' || B.Reference == 'R9' || B.Reference == 'R10' || B.Reference == 'R11' || B.Reference == 'R12' || B.Reference == 'R13' || B.Reference == 'R14' || B.Reference == 'R15' || B.Reference == 'C10' || B.Reference == 'C11' || B.Reference == 'C12' || B.Reference == 'C13' || B.Reference == 'C14' || B.Reference == 'C15' || B.Reference == 'D1' || B.Reference == 'D2' || B.Reference == 'D3' || B.Reference == 'D4')")
+  (constraint courtyard_clearance (min 10mm)))
+
+
+# ---- H. Zone connections
+
+(rule "H1 through-hole pads: thermal reliefs (hand soldering, rework)"
+  (condition "A.Type == 'Pad' && A.Pad_Type == 'Through-hole' && A.Hole_Size_X >= 0.45mm")
+  (constraint zone_connection thermal_reliefs)
+  (constraint thermal_relief_gap (min 0.5mm))
+  (constraint thermal_spoke_width (opt 0.5mm)))
+
+(rule "H2 LM27762 thermal pad and vias: solid to GND (SNVSAF7C 7.4.1)"
+  (condition "A.Type == 'Pad' && A.memberOfFootprint('U4') && A.NetName == 'GND'")
+  (constraint zone_connection solid))
+
+
+(rule "H3 ISO7741 pads: solid to their zone (keepout blocks the inner spoke)"
+  (condition "A.Type == 'Pad' && A.memberOfFootprint('U12')")
+  (constraint zone_connection solid))
+
+
+# ---- I. Assertions
+
+(rule "I1 mounting holes stay unconnected (no second GND to GND_MOT path through the rig frame)"
+  (condition "A.Type == 'Pad' && A.memberOfFootprint('H*')")
+  (constraint assertion "A.NetName == ''"))

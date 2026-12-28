@@ -1,0 +1,276 @@
+(footprint "WSON-6_2x2mm_P0.65mm_TI_DRV0006B_ThermalPadUnsoldered"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "TI DRV0006B WSON-6 2x2mm P0.65mm, TI land pattern with NO thermal pad land: TMP117 datasheet 10.1 says do not solder the thermal pad on a rigid PCB. Copper keepout under the exposed pad. https://www.ti.com/lit/ds/symlink/tmp117.pdf#page=41")
+	(tags "WSON-6 DRV0006B TMP117 thermal pad unsoldered")
+	(property "Reference" "REF**"
+		(at 0 -2.2 0)
+		(layer "F.SilkS")
+		(uuid "fd1ed28a-1771-4404-afe7-447f9f06e046")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "WSON-6_2x2mm_P0.65mm_TI_DRV0006B_ThermalPadUnsoldered"
+		(at 0 2.2 0)
+		(layer "F.Fab")
+		(uuid "ce4583a4-f963-40a5-b331-b914efc61d3d")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tmp117.pdf"
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "e38b6def-4e20-4824-80ad-146ca43570aa")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" "TI DRV0006B WSON-6 2x2mm P0.65mm, TI land pattern with NO thermal pad land: TMP117 datasheet 10.1 says do not solder the thermal pad on a rigid PCB. Copper keepout under the exposed pad. https://www.ti.com/lit/ds/symlink/tmp117.pdf#page=41"
+		(at 0 0 0)
+		(unlocked yes)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "187306e3-2318-449f-af86-2640df06d3cd")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr smd)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_line
+		(start -1 1.11)
+		(end 1 1.11)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "bc646e5f-1a2e-49ef-b13e-e331240928ba")
+	)
+	(fp_line
+		(start -0.6 -1.11)
+		(end 1 -1.11)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "a66710bd-ef6a-440f-893c-1d29bb9f4ef7")
+	)
+	(fp_poly
+		(pts
+			(xy -1.2 -1.11) (xy -1.44 -1.35) (xy -1.2 -1.35) (xy -1.2 -1.11)
+		)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(fill yes)
+		(layer "F.SilkS")
+		(uuid "99305c6b-a183-4d9a-932a-86b3a86fba86")
+	)
+	(fp_line
+		(start -1.45 -1.25)
+		(end 1.45 -1.25)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "ef69ac01-4662-45e6-bc2a-7733c397f96e")
+	)
+	(fp_line
+		(start -1.45 1.25)
+		(end -1.45 -1.25)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "6eea82ce-e8cf-4d9e-a0c6-ebb57b13d0ea")
+	)
+	(fp_line
+		(start 1.45 -1.25)
+		(end 1.45 1.25)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "ed94ace0-dbfb-4192-898c-ea4029321365")
+	)
+	(fp_line
+		(start 1.45 1.25)
+		(end -1.45 1.25)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "86e49043-ec87-41ec-97b8-bed7144e4d1e")
+	)
+	(fp_line
+		(start -1 -0.7)
+		(end -0.7 -1)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "92c04bce-6d7e-4db2-85c7-aa0a7118fa62")
+	)
+	(fp_line
+		(start -1 1)
+		(end -1 -0.7)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "802a8377-7e33-4610-8941-e0418e536d23")
+	)
+	(fp_line
+		(start -0.7 -1)
+		(end 1 -1)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "d5ca22a0-a9cc-4f54-915c-2e5b65fb95c8")
+	)
+	(fp_line
+		(start 1 -1)
+		(end 1 1)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "b0357aef-cb80-4b95-95d8-92c7a324f42b")
+	)
+	(fp_line
+		(start 1 1)
+		(end -1 1)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "211bf6c5-2c90-4788-8648-74be8d80ab62")
+	)
+	(fp_text user "${REFERENCE}"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(uuid "c175c147-9113-434f-9d65-2809e39a5686")
+		(effects
+			(font
+				(size 0.5 0.5)
+				(thickness 0.075)
+			)
+		)
+	)
+	(pad "1" smd roundrect
+		(at -0.975 -0.65)
+		(size 0.45 0.3)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.1667)
+		(uuid "0f3e7503-b866-4af4-9b1b-fd3234545e4a")
+	)
+	(pad "2" smd roundrect
+		(at -0.975 0)
+		(size 0.45 0.3)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.1667)
+		(uuid "28e4c482-24f3-4b63-8416-397d5c5a345f")
+	)
+	(pad "3" smd roundrect
+		(at -0.975 0.65)
+		(size 0.45 0.3)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.1667)
+		(uuid "75399169-982c-45b5-8464-2bdcbf7e81e4")
+	)
+	(pad "4" smd roundrect
+		(at 0.975 0.65)
+		(size 0.45 0.3)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.1667)
+		(uuid "8aaf64e4-e448-4182-8588-833d4b914397")
+	)
+	(pad "5" smd roundrect
+		(at 0.975 0)
+		(size 0.45 0.3)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.1667)
+		(uuid "a9131e8a-2080-4254-889d-bbdfa020a382")
+	)
+	(pad "6" smd roundrect
+		(at 0.975 -0.65)
+		(size 0.45 0.3)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(roundrect_rratio 0.1667)
+		(uuid "0913a9f8-bdb7-4d76-842c-58b2dbb5af8c")
+	)
+	(zone
+		(layer "F.Cu")
+		(uuid "f1d30826-c5fb-4527-a6d4-e12a04d0646a")
+		(name "TMP117 thermal pad keepout")
+		(hatch edge 0.508)
+		(connect_pads
+			(clearance 0)
+		)
+		(min_thickness 0.254)
+		(keepout
+			(tracks not_allowed)
+			(vias not_allowed)
+			(pads allowed)
+			(copperpour not_allowed)
+			(footprints allowed)
+		)
+		(placement
+			(enabled no)
+			(sheetname "")
+		)
+		(fill
+			(thermal_gap 0.508)
+			(thermal_bridge_width 0.508)
+			(island_removal_mode 0)
+		)
+		(polygon
+			(pts
+				(xy -0.55 -0.85) (xy 0.55 -0.85) (xy 0.55 0.85) (xy -0.55 0.85)
+			)
+		)
+	)
+	(embedded_fonts no)
+	(model "${KIPRJMOD}/FDI_Fluxmeter_lib/3dmodels/WSON-6-1EP_2x2mm_P0.65mm_EP1x1.6mm.step"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)

@@ -1,0 +1,4 @@
+(sym_lib_table
+	(version 7)
+	(lib (name "FDI_Fluxmeter") (type "KiCad") (uri "${KIPRJMOD}/FDI_Fluxmeter_lib/FDI_Fluxmeter.kicad_sym") (options "") (descr "FDI fluxmeter symbols, checked against Datasheets/ on 2026-12-18"))
+)
